@@ -1,0 +1,113 @@
+---
+// OWNER: page clone student-services. Every fact comes from ../data/site.
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import OfficeBoard from '../components/student-services/OfficeBoard.astro';
+import { site, contact, offices } from '../data/site';
+
+// Order by what students need most: records and enrollment, then student affairs,
+// then guidance, then the library and the clinic.
+const order = ['registrar', 'osa', 'guidance', 'library', 'clinic'] as const;
+
+const boards = order
+  .map((slug) => offices.find((o) => o.slug === slug))
+  .filter((o): o is (typeof offices)[number] => Boolean(o));
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollegeOrUniversity',
+    name: site.name,
+    contactPoint: boards
+      .filter((o) => o.email)
+      .map((o) => ({ '@type': 'ContactPoint', name: o.name, contactType: o.name, email: o.email })),
+  },
+];
+---
+<Base
+  title="Student services"
+  description="City University of Pasay's student service offices: the Registrar, Student Affairs, Guidance and Counseling, the Library and the Health Clinic, with their heads, staff and emails."
+  schema={schema}
+>
+  <PageHeader title="Student services" lead="The university's student service offices, their heads and staff, and how to email them.">
+    <nav class="jump" aria-label="Offices on this page">
+      <ul class="jump__list">
+        {boards.map((o) => (
+          <li><a class="jump__link" href={`#${o.slug}`}>{o.short}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </PageHeader>
+
+  <div class="wrap services">
+    {boards.map((o, i) => (
+      <OfficeBoard office={o} name={o.short} deep={i % 2 === 1} />
+    ))}
+
+    <section id="inquiries" class="inquiries" aria-labelledby="inquiries-title">
+      <h2 id="inquiries-title" class="h-section">General inquiries</h2>
+      <div class="inquiries__grid">
+        <p>
+          <span class="inquiries__k">Email</span>
+          <a href={`mailto:${contact.emails.inquiry}`}>{contact.emails.inquiry}</a>
+        </p>
+        <p>
+          <span class="inquiries__k">Call</span>
+          {contact.phones.map((p, i) => (
+            <><a class="num" href={`tel:${p.tel}`}>{p.label}</a>{i === 0 ? ' or ' : ''}</>
+          ))}
+        </p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .jump { margin-top: var(--space-m); }
+  .jump__list {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+  .jump__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: 0.375rem 0.875rem;
+    border: 2px solid var(--white);
+    border-radius: var(--radius-inner);
+    color: var(--white);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .jump__link:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  }
+
+  .services {
+    padding-top: var(--gap-board);
+    display: grid;
+    gap: var(--gap-board);
+  }
+  .inquiries { margin-top: calc(var(--space-2xl) - var(--gap-board)); }
+
+  .inquiries__grid {
+    margin-top: var(--space-m);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: var(--space-s) var(--space-l);
+    font-size: var(--step-1);
+  }
+  .inquiries__k {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: var(--step-0);
+    letter-spacing: 0.03em;
+    color: var(--ink-soft);
+  }
+  .inquiries a { overflow-wrap: anywhere; display: inline-block; min-height: var(--tap); padding-block: 0.4rem; }
+</style>

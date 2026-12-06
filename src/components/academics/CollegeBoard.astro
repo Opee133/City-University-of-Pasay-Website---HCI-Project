@@ -1,0 +1,229 @@
+---
+// One destination board per college or school: crest, official name, other-name note,
+// then each program with its abbreviation, notes and majors.
+import type { College } from '../../data/site';
+import { programDescriptions, boardFacts } from './programs';
+
+interface Props {
+  college: College;
+  /** Grid placement at 64rem and up: one column, both columns, or both columns with the single program beside the name. */
+  span?: 'one' | 'both' | 'single-wide';
+  /** Deep green, used on every other board to break up the wall. */
+  deep?: boolean;
+  /** Where "Back to all colleges" goes (the page's jump list). */
+  backHref?: string;
+}
+const { college: c, span = 'both', deep = false, backHref = '#main' } = Astro.props;
+const fact = boardFacts[c.slug];
+const titleId = `${c.slug}-title`;
+---
+<section id={c.slug} class:list={["board", "college", `college--${span}`, { "board--deep": deep }]} aria-labelledby={titleId}>
+  <div class="board__inner college__inner">
+    <header class="college__head">
+      <span class="college__plate">
+        <img src={c.crest} width="240" height={c.slug === 'law' ? 246 : 240} alt={`Crest of the ${c.name}`} loading="lazy" decoding="async" />
+      </span>
+      <div class="college__names">
+        <h2 id={titleId} class="display college__title" lang="en">{c.name}</h2>
+        <p class="college__abbr">Short name <span class="num">{c.abbr}</span></p>
+        {c.nameNote && <p class="college__note">{c.nameNote}</p>}
+        {fact && <p class="college__note">{fact}</p>}
+      </div>
+    </header>
+
+    <ul class="progs" role="list">
+      {c.programs.map((p) => {
+        const desc = programDescriptions[`${c.slug}|${p.name}`];
+        return (
+          <li class="prog">
+            <h3 class="prog__name">{p.name}</h3>
+            {(p.abbr || p.note) && (
+              <p class="prog__tags">
+                {p.abbr && <span class="tag tag--abbr">{p.abbr}</span>}
+                {p.note && <span class="tag">{p.note}</span>}
+              </p>
+            )}
+            {desc && <p class="prog__desc">{desc}</p>}
+            {p.majors && (
+              <div class="majors">
+                <p class="majors__label" id={`${c.slug}-${p.abbr ?? 'p'}-majors`}>
+                  Majors <span class="num">({p.majors.length})</span>
+                </p>
+                <ol class="majors__list" aria-labelledby={`${c.slug}-${p.abbr ?? 'p'}-majors`}>
+                  {p.majors.map((m, i) => (
+                    <li><span class="num majors__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>{m}</li>
+                  ))}
+                </ol>
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+
+    <p class="college__foot">
+      <a class="college__back" href={backHref}>Back to all colleges</a>
+      <a class="college__apply" href="/admissions/#admission-test">Admission test forms</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .college { scroll-margin-top: 5rem; display: flex; flex-direction: column; }
+  .college__inner { flex: 1; display: flex; flex-direction: column; }
+  .college__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-m);
+  }
+  .college__plate {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: clamp(64px, 3.5rem + 3vw, 112px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--white);
+    border: 3px solid var(--sign);
+    overflow: hidden;
+  }
+  .college__plate img { width: 86%; height: auto; }
+  .college__names { min-width: 0; }
+  .college__title {
+    color: var(--sign);
+    font-size: var(--step-4);
+    overflow-wrap: break-word;
+    hyphens: auto;
+  }
+  .college__abbr {
+    margin-top: var(--space-2xs);
+    color: var(--mint);
+    font-size: var(--step--1);
+  }
+  .college__abbr .num {
+    margin-left: 0.35em;
+    color: var(--white);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+  .college__note {
+    margin-top: var(--space-3xs);
+    color: var(--mint);
+    font-size: var(--step--1);
+    max-width: 60ch;
+  }
+
+  .progs {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-l);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: var(--space-m) var(--space-xl);
+  }
+  .progs { margin-bottom: var(--space-l); }
+  .prog {
+    padding-top: var(--space-s);
+    border-top: 2px solid var(--white);
+  }
+  .prog__name {
+    font-size: var(--step-2);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--white);
+  }
+  .prog__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+    margin-top: var(--space-2xs);
+  }
+  .tag {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--mint);
+    border-radius: 4px;
+    color: var(--mint);
+    font-size: var(--step--1);
+    line-height: 1.4;
+  }
+  .tag--abbr {
+    border-color: var(--sign);
+    color: var(--sign);
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+  .prog__desc {
+    margin-top: var(--space-xs);
+    max-width: 60ch;
+    color: var(--white);
+  }
+
+  .college__foot {
+    margin-top: auto;
+    padding-top: var(--space-s);
+    border-top: 1px solid rgb(255 255 255 / 0.22);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2xs) var(--space-m);
+  }
+  .college__foot a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: var(--tap);
+    color: var(--sign);
+    font-weight: 700;
+    text-underline-offset: 0.2em;
+  }
+  .college__back { text-decoration: none; }
+  .college__apply { text-decoration: underline; text-decoration-thickness: 1px; }
+  @media (hover: hover) and (pointer: fine) {
+    .college__back:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+    .college__apply:hover { text-decoration-thickness: 2px; }
+  }
+
+  .majors { margin-top: var(--space-s); }
+  .majors__label {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--sign);
+  }
+  .majors__list {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-3xs);
+  }
+  .majors__list li {
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    align-items: baseline;
+    padding-block: 0.4rem;
+    border-top: 1px solid rgb(255 255 255 / 0.22);
+  }
+  .majors__list li:last-child { border-bottom: 1px solid rgb(255 255 255 / 0.22); }
+  .majors__n { color: var(--mint); font-size: var(--step--1); }
+
+  @media (min-width: 64rem) {
+    .college--both, .college--single-wide { grid-column: 1 / -1; }
+    .college--single-wide .college__inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: var(--space-xl);
+      align-items: start;
+    }
+    .college--single-wide .progs { margin-top: 0; grid-template-columns: 1fr; }
+    .college--single-wide .college__foot { margin-top: 0; }
+    .college--single-wide .college__foot { grid-column: 1 / -1; }
+  }
+
+  @media (max-width: 47.99rem) {
+    .college__head { flex-direction: column; align-items: flex-start; gap: var(--space-s); }
+    .college__plate { width: 64px; }
+    .college__title { font-size: var(--step-3); }
+  }
+</style>

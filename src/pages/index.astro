@@ -1,0 +1,458 @@
+---
+import Base from '../layouts/Base.astro';
+import { site, contact, colleges, offices, identity, admissionForms } from '../data/site';
+
+const office = (slug: string) => offices.find((o) => o.slug === slug)!;
+
+// "Already at CUP?": one board per office, named as the current site's own navigation names them.
+const already = [
+  ...['registrar', 'osa', 'guidance', 'library', 'clinic'].map(pick),
+  { name: 'Central Student Council', line: 'Student Mandated Organization', email: null, href: '/student-life/' },
+];
+function pick(slug: string) {
+  const o = office(slug);
+  return { name: o.short, line: o.head, email: o.email, href: `/student-services/#${slug}` };
+}
+
+const facts = [
+  { label: 'Founded by city ordinance', value: site.foundedText, datetime: site.founded },
+  { label: 'First class, 1994', value: `${identity.firstYear.students} students · ${identity.firstYear.faculty} faculty` },
+  { label: 'Colleges and schools', value: String(colleges.length) },
+  { label: 'University President', value: identity.president },
+];
+---
+<Base description={`${site.name}, formerly ${site.formerName}. ${site.purpose} Admission test forms, every program, and every office.`}>
+  <div class="wrap home">
+    <section class="board sign" aria-labelledby="sign-title">
+      <div class="board__inner sign__inner">
+        <figure class="sign__photo">
+          <img
+            src="/img/campus-800.webp"
+            srcset="/img/campus-800.webp 800w, /img/campus-1600.webp 1600w"
+            sizes="(min-width: 64rem) 45vw, 100vw"
+            width="1600" height="742"
+            alt="The CUP campus building on Pasadeña Street, green-trimmed, beside a large old tree"
+            fetchpriority="high" decoding="async"
+          />
+        </figure>
+        <div class="sign__text">
+          <h1 id="sign-title" class="display sign__title">City University of Pasay</h1>
+          <p class="sign__sub">
+            Welcome to {site.name}, formerly {site.formerName}. {site.purpose}
+          </p>
+          <a class="btn btn--sign sign__go" href="/admissions/#admission-test">
+            Admission test forms <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="row">
+      <section class="route" aria-labelledby="route-title">
+        <h2 id="route-title" class="h-section">Online admission services</h2>
+        <ul class="forms">
+          {admissionForms.map((f, i) => (
+            <li class="form" style={`--i:${i}`}>
+              <a class="form__link" href={`/admissions/#form-${f.id}`}>
+                <span class="form__title">{f.title} Form</span>
+                <span class="form__line">School year <span class="num">{f.year}</span></span>
+                <span class="form__line">Scan the QR code</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a class="route__all" href="/admissions/#admission-test">Admission test forms</a>
+      </section>
+
+      <section class="dest" aria-labelledby="dest-title">
+        <h2 id="dest-title" class="visually-hidden">Colleges and schools</h2>
+        <ul class="dest__list">
+          {colleges.map((c) => (
+            <li>
+              <a class="dest__board" href={`/academics/#${c.slug}`}>
+                <span class="dest__name">{c.board}</span>
+                <span class="dest__what">{c.summary}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a class="dest__all" href="/academics/">All programs, majors and TESDA courses</a>
+      </section>
+    </div>
+
+    <section class="already" aria-labelledby="already-title">
+      <h2 id="already-title" class="h-section">Already at CUP?</h2>
+      <ul class="offices">
+        {already.map((o) => (
+          <li>
+            <a class="office" href={o.href}>
+              <span class="office__name">{o.name}</span>
+              {o.line && <span class="office__line">{o.line}</span>}
+              {o.email && <span class="office__email">{o.email}</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="since" aria-labelledby="since-title">
+      <div class="board board--deep since__board">
+        <div class="board__inner since__inner">
+          <img class="since__seal" src="/img/seal-192.webp" width="150" height="134" alt={`Seal of ${site.name}`} loading="lazy" decoding="async" />
+          <h2 id="since-title" class="display since__title">Since <time datetime="1994">1994</time></h2>
+          <dl class="facts since__facts">
+            {facts.map((f) => (
+              <div class="facts__row">
+                <dt>{f.label}</dt>
+                <dd class="num">{f.datetime ? <time datetime={f.datetime}>{f.value}</time> : f.value}</dd>
+              </div>
+            ))}
+          </dl>
+          <a class="btn btn--on-green since__go" href="/about/">Our history, vision and mission</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="news" aria-labelledby="news-title">
+      <h2 id="news-title" class="h-section">News and events</h2>
+      <div class="news__grid">
+        <figure class="flyer">
+          <a class="flyer__open" href="/img/news-undergraduate.webp">
+            <img
+              src="/img/news-undergraduate.webp" width="888" height="500" loading="lazy" decoding="async"
+              alt="Offered courses, undergraduate programs: BS in Nursing; Bachelor in Elementary Education; Bachelor in Secondary Education, majors Social Studies, Filipino, English, General Science, Mathematics; BS in Business Administration, majors Marketing Management, Operation Management, Financial Management, Human Resource Management; AB in Political Science; BS in Office Administration; Associate in Computer Technology."
+            />
+          </a>
+          <figcaption>
+            <span class="flyer__title">Offered courses: undergraduate programs</span>
+            <a href="/academics/">All programs</a>
+          </figcaption>
+        </figure>
+        <figure class="flyer">
+          <a class="flyer__open" href="/img/news-graduate-law.webp">
+            <img
+              src="/img/news-graduate-law.webp" width="888" height="500" loading="lazy" decoding="async"
+              alt="Offered courses: School of Graduate Studies: Master in Public Administration; Master of Arts in Education, major Educational Management; Teaching Certificate Program. School of Law: Juris Doctor."
+            />
+          </a>
+          <figcaption>
+            <span class="flyer__title">Offered courses: School of Graduate Studies and School of Law</span>
+            <a href="/academics/">All programs</a>
+          </figcaption>
+        </figure>
+        <figure class="flyer flyer--video">
+          <img
+            src="/img/video-poster.webp" width="464" height="286" loading="lazy" decoding="async"
+            alt={`Welcome to ${site.name} (${site.formerName}), over an aerial photo of the campus`}
+          />
+          <figcaption>
+            <span class="flyer__title">{site.name} (video)</span>
+            <span class="flyer__note">Still from the university's welcome video</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="social" aria-labelledby="social-title">
+      <div>
+        <h2 id="social-title" class="h-section">Social media and email</h2>
+        <dl class="social__rows">
+          <div class="facts__row">
+            <dt>Facebook</dt>
+            <dd><a href={contact.facebook} rel="noopener">{site.name} on Facebook</a></dd>
+          </div>
+          <div class="facts__row">
+            <dt>Email</dt>
+            <dd><a href={`mailto:${contact.emails.inquiry}`}>{contact.emails.inquiry}</a></dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .home > * + * { margin-top: var(--gap-board); }
+  .home > .already, .home > .since, .home > .news, .home > .social { margin-top: var(--space-2xl); }
+  .home { padding-top: var(--gap-board); }
+
+  /* ---------- The signboard: name, purpose and the campus itself ---------- */
+  .sign__inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-m);
+  }
+  .sign__text { min-width: 0; }
+  .sign__title {
+    --chars: 10; /* UNIVERSITY, the longest word */
+    color: var(--sign);
+    font-size: clamp(3rem, calc(100cqi / (var(--chars) * 0.5)), 6rem);
+  }
+  .sign__sub {
+    margin-top: var(--space-xs);
+    font-size: var(--step-1);
+    max-width: 62ch;
+  }
+  .sign__go { margin-top: var(--space-m); font-size: var(--step-1); }
+  .sign__photo {
+    margin: 0;
+    border: 2px solid var(--white);
+    border-radius: var(--radius-inner);
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background: var(--green);
+  }
+  .sign__photo img { width: 100%; height: 100%; object-fit: cover; }
+  @media (min-width: 64rem) {
+    .sign__inner {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: center;
+      column-gap: var(--space-l);
+    }
+    .sign__photo { order: 2; aspect-ratio: 4 / 3; }
+    /* The title now shares the board with the photo: it fits its own column */
+    .sign__title { font-size: clamp(3rem, 5.2vw, 5.5rem); }
+  }
+
+  /* ---------- Online admission services + destinations ---------- */
+  .row {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: var(--gap-board);
+    align-items: start;
+  }
+
+  .route {
+    background: var(--white);
+    border: 2px solid var(--green);
+    border-top: 6px solid var(--sign);
+    padding: clamp(1.25rem, 0.8rem + 2vw, 2rem);
+  }
+  /* The card follows the reader down beside the taller column of destination boards */
+  @media (min-width: 64rem) {
+    .route { position: sticky; top: 6rem; }
+  }
+  .forms {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-s);
+    border-top: 1px solid var(--rule);
+  }
+  .form { border-bottom: 1px solid var(--rule); }
+  .form__link {
+    display: grid;
+    gap: 0.125rem;
+    padding-block: var(--space-xs);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .form__title {
+    font-weight: 700;
+    font-size: var(--step-1);
+    line-height: 1.25;
+    color: var(--green);
+    text-decoration: underline;
+    /* a link at rest, on touch screens too; full strength on hover and focus */
+    text-decoration-color: color-mix(in srgb, var(--green) 45%, transparent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color var(--dur-micro) var(--ease-out);
+  }
+  .form__line { color: var(--ink-soft); font-size: var(--step--1); }
+  @media (hover: hover) and (pointer: fine) {
+    .form__link:hover .form__title { text-decoration-color: var(--green); }
+  }
+  .form__link:focus-visible .form__title { text-decoration-color: var(--green); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .form {
+      animation: form-in var(--dur-ui) var(--ease-out) both;
+      animation-delay: calc(120ms + var(--i) * var(--stagger));
+    }
+    @keyframes form-in {
+      from { opacity: 0; transform: translateX(-12px); }
+    }
+  }
+
+  .route__all {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    margin-top: var(--space-2xs);
+    font-weight: 700;
+  }
+
+  .dest__list { list-style: none; padding: 0; display: grid; gap: var(--gap-board); }
+  .dest__board {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-s);
+    row-gap: 0.125rem;
+    justify-content: space-between;
+    align-items: baseline;
+    min-height: var(--tap);
+    padding: 0.625rem 1.125rem;
+    background: var(--green-deep);
+    border: 2px solid var(--white);
+    outline: 1px solid var(--sign);
+    outline-offset: -6px;
+    border-radius: var(--radius-inner);
+    color: var(--sign);
+    text-decoration: none;
+    transition: background-color var(--dur-micro) var(--ease-out);
+  }
+  .dest__name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: var(--step-2);
+    line-height: 1;
+    letter-spacing: 0.01em;
+  }
+  .dest__what { color: var(--white); font-size: var(--step--1); text-align: right; flex: none; }
+  @media (hover: hover) and (pointer: fine) {
+    .dest__board:hover { background: var(--green); }
+    .dest__board:hover .dest__name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
+  }
+  .dest__all {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    margin-top: var(--space-2xs);
+    font-weight: 700;
+  }
+
+  /* ---------- Already at CUP: paper cards, gold top rule ---------- */
+  .offices {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-s);
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--gap-board);
+  }
+  @media (min-width: 40rem) { .offices { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 64rem) { .offices { grid-template-columns: repeat(3, 1fr); } }
+  .office {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 1.25rem 1.125rem;
+    background: var(--white);
+    border: 1px solid var(--rule);
+    border-top: 4px solid var(--sign);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color var(--dur-micro) var(--ease-out);
+  }
+  .office__name {
+    font-weight: 700;
+    font-size: var(--step-1);
+    line-height: 1.25;
+    color: var(--green);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--green) 45%, transparent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+  .office__line { color: var(--ink); }
+  .office__email { color: var(--ink-soft); font-size: var(--step--1); overflow-wrap: anywhere; margin-top: auto; padding-top: 0.25rem; }
+  @media (hover: hover) and (pointer: fine) {
+    .office:hover { border-color: var(--green); border-top-color: var(--sign); }
+    .office:hover .office__name { text-decoration-color: var(--green); }
+  }
+  .office:focus-visible .office__name { text-decoration-color: var(--green); }
+
+  /* ---------- Since 1994: the page's one green fact block ---------- */
+  .since__inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-l);
+    align-items: center;
+  }
+  .since__seal { width: clamp(72px, 4rem + 4vw, 132px); grid-row: span 2; }
+  .since__title { color: var(--sign); font-size: var(--step-4); }
+  .since__facts {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+    gap: 0 var(--space-m);
+  }
+  .since__go { grid-column: 1 / -1; justify-self: start; }
+  .facts { margin-block: var(--space-m); }
+  .facts__row {
+    display: grid;
+    gap: 0.125rem;
+    padding-block: 0.625rem;
+    border-top: 1px solid rgb(255 255 255 / 0.22);
+  }
+  .facts dt { color: var(--mint); font-size: var(--step--1); }
+  .facts dd { font-weight: 700; color: var(--white); font-size: var(--step-1); }
+
+  /* ---------- News and events: three captioned thumbnails ---------- */
+  .news__grid {
+    margin-top: var(--space-s);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    gap: var(--gap-board);
+  }
+  .flyer { margin: 0; display: flex; flex-direction: column; }
+  .flyer img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: top;
+    border: 2px solid var(--green);
+    border-radius: var(--radius-board);
+    background: var(--paper-2);
+  }
+  .flyer__open { display: block; border-radius: var(--radius-board); }
+  @media (hover: hover) and (pointer: fine) {
+    .flyer__open:hover img { border-color: var(--green-deep); box-shadow: 0 0 0 2px var(--sign); }
+  }
+  .flyer figcaption { margin-top: var(--space-2xs); display: grid; gap: 0.125rem; }
+  .flyer__title { font-weight: 700; color: var(--ink); line-height: 1.3; }
+  .flyer__note { color: var(--ink-soft); font-size: var(--step--1); }
+  .flyer figcaption a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-weight: 700;
+    justify-self: start;
+  }
+
+  /* ---------- Social media and email: a paper section ---------- */
+  .social {
+    padding-top: var(--space-m);
+    border-top: 4px solid var(--sign);
+  }
+  .social__rows { margin-top: var(--space-s); display: grid; gap: 0 var(--space-l); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+  .social__rows .facts__row { border-top: 1px solid var(--rule); }
+  .social__rows dt { color: var(--ink-soft); font-size: var(--step--1); }
+  .social__rows dd { font-weight: 700; font-size: var(--step-1); }
+  .social__rows dd a { display: inline-flex; align-items: center; min-height: var(--tap); overflow-wrap: anywhere; }
+
+  /* ---------- Density steps ---------- */
+  @media (min-width: 64rem) {
+    .dest__board { flex-direction: column; align-items: flex-start; }
+    .dest__what { text-align: left; }
+  }
+  /* Short desktop screens (1280x720): the primary action stays above the fold */
+  @media (min-width: 64rem) and (max-height: 800px) {
+    .sign .board__inner { padding-block: 1.25rem; }
+    .sign__title { font-size: clamp(3rem, 4.6vw, 4.75rem); }
+    .sign__sub { margin-top: var(--space-2xs); font-size: var(--step-0); }
+    .sign__go { margin-top: var(--space-s); }
+    .sign__photo { aspect-ratio: 16 / 10; }
+  }
+  @media (max-width: 63.99rem) {
+    .row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 47.99rem) {
+    .dest__board { flex-direction: column; align-items: flex-start; gap: 0.125rem; }
+    .dest__what { text-align: left; }
+    .since__inner { grid-template-columns: 1fr; }
+    .since__seal { grid-row: auto; width: 72px; margin-bottom: var(--space-s); }
+  }
+</style>

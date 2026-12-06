@@ -1,0 +1,242 @@
+---
+// "Message us": a front-end prototype. It validates and shows its states, and sends nothing
+// (no backend). The success note gives the real mailto of the general inquiry desk instead.
+// Without JavaScript the form stays hidden and a plain email link shows instead.
+import { contact } from '../../data/site';
+
+const inquiry = contact.emails.inquiry;
+
+const topics = [
+  'The admission test',
+  'Documents to submit',
+  'Scholarships',
+  'Programs and courses',
+  'Something else',
+];
+---
+<noscript><p class="ask__noscript">Email <a href={`mailto:${inquiry}`}>{inquiry}</a>.</p></noscript>
+<form class="ask" id="ask-form" method="post" action="#ask" novalidate hidden data-mail={inquiry}>
+  <p class="ask__honest">
+    <strong>This is a prototype.</strong> The form checks your answers but sends nothing. To reach the
+    university today, email <a href={`mailto:${inquiry}`}>{inquiry}</a>.
+  </p>
+
+  <div class="field">
+    <label for="ask-name">Your name</label>
+    <input id="ask-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="ask-name-err" />
+    <p class="field__err" id="ask-name-err" data-msg="Please write your name so the office knows who is asking." hidden></p>
+  </div>
+
+  <fieldset class="field field--set">
+    <legend>How should they reply?</legend>
+    <div class="choices">
+      <label class="choice">
+        <input type="radio" name="reply" value="email" checked />
+        <span>By email</span>
+      </label>
+      <label class="choice">
+        <input type="radio" name="reply" value="mobile" />
+        <span>By text to my mobile</span>
+      </label>
+    </div>
+  </fieldset>
+
+  <div class="field" data-reply="email">
+    <label for="ask-email">Email address</label>
+    <input id="ask-email" name="email" type="email" autocomplete="email" inputmode="email" required maxlength="160" aria-describedby="ask-email-hint ask-email-err" />
+    <p class="field__hint" id="ask-email-hint">For example, juan.delacruz@gmail.com</p>
+    <p class="field__err" id="ask-email-err" data-msg="Please enter an email address with an @ and a domain, like name@gmail.com." hidden></p>
+  </div>
+
+  <div class="field" data-reply="mobile" hidden>
+    <label for="ask-mobile">Mobile number</label>
+    <input id="ask-mobile" name="mobile" type="tel" autocomplete="tel" inputmode="tel" required disabled maxlength="20" pattern="(\+63|0)9[0-9]{9}" aria-describedby="ask-mobile-hint ask-mobile-err" />
+    <p class="field__hint" id="ask-mobile-hint">A Philippine mobile number, like 0917 123 4567 or +63 917 123 4567</p>
+    <p class="field__err" id="ask-mobile-err" data-msg="Please enter a Philippine mobile number that starts with 09 or +639 and has 11 digits." hidden></p>
+  </div>
+
+  <div class="field">
+    <label for="ask-topic">What is it about?</label>
+    <select id="ask-topic" name="topic" required aria-describedby="ask-topic-err">
+      <option value="">Choose a topic</option>
+      {topics.map((t) => <option value={t}>{t}</option>)}
+    </select>
+    <p class="field__err" id="ask-topic-err" data-msg="Please choose the topic closest to your question." hidden></p>
+  </div>
+
+  <div class="field">
+    <label for="ask-question">Your question</label>
+    <textarea id="ask-question" name="question" rows="5" required minlength="10" maxlength="2000" aria-describedby="ask-question-err"></textarea>
+    <p class="field__err" id="ask-question-err" data-msg="Please write your question in a sentence or two (at least 10 characters)." hidden></p>
+  </div>
+
+  <button class="btn btn--sign ask__send" type="submit">Check and send question</button>
+
+  <div class="ask__status" id="ask-status" role="status" aria-live="polite" tabindex="-1" hidden>
+    <p><strong>Thank you. Your question looks complete, but nothing was sent.</strong></p>
+    <p>
+      This prototype has no server. To reach the university, email
+      <a id="ask-mailto" href={`mailto:${inquiry}`}>{inquiry}</a> with your question.
+    </p>
+  </div>
+</form>
+
+<script>
+  const form = document.getElementById('ask-form') as HTMLFormElement | null;
+  if (form) {
+    form.hidden = false;
+    const status = document.getElementById('ask-status') as HTMLElement;
+    const mailto = document.getElementById('ask-mailto') as HTMLAnchorElement;
+    const mail = form.dataset.mail ?? '';
+    const replyBlocks = form.querySelectorAll<HTMLElement>('[data-reply]');
+    const mobile = form.querySelector<HTMLInputElement>('#ask-mobile')!;
+
+    const controls = () =>
+      Array.from(form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+        'input:not([type=radio]), select, textarea'
+      )).filter((c) => !c.disabled);
+
+    const show = (c: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement) => {
+      const err = document.getElementById(`${c.id}-err`);
+      if (!err) return true;
+      const ok = c.checkValidity();
+      err.hidden = ok;
+      err.textContent = ok ? '' : err.dataset.msg ?? '';
+      c.setAttribute('aria-invalid', String(!ok));
+      return ok;
+    };
+
+    const setReply = (mode: string) => {
+      replyBlocks.forEach((b) => {
+        const on = b.dataset.reply === mode;
+        b.hidden = !on;
+        const c = b.querySelector<HTMLInputElement>('input')!;
+        c.disabled = !on;
+        if (!on) {
+          c.removeAttribute('aria-invalid');
+          const err = document.getElementById(`${c.id}-err`);
+          if (err) { err.hidden = true; err.textContent = ''; }
+        }
+      });
+    };
+
+    form.querySelectorAll<HTMLInputElement>('input[name=reply]').forEach((r) =>
+      r.addEventListener('change', () => setReply(r.value))
+    );
+    const checked = form.querySelector<HTMLInputElement>('input[name=reply]:checked');
+    if (checked) setReply(checked.value);
+
+    // Accept spaces and dashes in a mobile number; check the digits only.
+    mobile.addEventListener('blur', () => {
+      mobile.value = mobile.value.replace(/[\s-]/g, '');
+    });
+
+    // Validate a field when the person leaves it, and live once it has shown an error.
+    form.addEventListener('focusout', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.id && t.type !== 'radio' && t.value !== '') show(t);
+    });
+    form.addEventListener('input', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.getAttribute('aria-invalid') === 'true') show(t);
+      status.hidden = true;
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      mobile.value = mobile.value.replace(/[\s-]/g, '');
+      let first: HTMLElement | null = null;
+      for (const c of controls()) {
+        if (!show(c) && !first) first = c;
+      }
+      if (first) {
+        status.hidden = true;
+        first.focus();
+        return;
+      }
+      const topic = (form.querySelector('#ask-topic') as HTMLSelectElement).value;
+      mailto.href = `mailto:${mail}?subject=${encodeURIComponent(`Question: ${topic}`)}`;
+      status.hidden = false;
+      status.focus();
+    });
+  }
+</script>
+
+<style>
+  .ask {
+    display: grid;
+    gap: var(--space-m);
+    max-width: 40rem;
+  }
+  .ask__honest {
+    padding: var(--space-s) var(--space-m);
+    background: var(--paper-2);
+    border: 2px solid var(--green);
+    border-radius: var(--radius-inner);
+    font-size: var(--step--1);
+  }
+  .ask[hidden] { display: none; }
+  .ask__honest a, .ask__status a, .ask__noscript a { overflow-wrap: anywhere; font-weight: 700; }
+
+  .field { display: grid; gap: 0.375rem; min-width: 0; }
+  .field[hidden] { display: none; }
+  .field label, .field legend { font-weight: 700; color: var(--ink); }
+  .field--set { border: 0; padding: 0; }
+  .field--set legend { padding: 0; margin-bottom: 0.375rem; }
+
+  .field input:not([type=radio]), .field select, .field textarea {
+    width: 100%;
+    min-height: var(--tap);
+    padding: 0.625rem 0.75rem;
+    background: var(--white);
+    border: 2px solid var(--ink-soft);
+    border-radius: var(--radius-inner);
+    color: var(--ink);
+  }
+  .field textarea { resize: vertical; min-height: 8rem; line-height: 1.5; }
+  .field input[aria-invalid=true], .field select[aria-invalid=true], .field textarea[aria-invalid=true] {
+    border-color: var(--alert);
+  }
+  .field__hint { font-size: var(--step--1); color: var(--ink-soft); }
+  .field__err {
+    font-size: var(--step--1);
+    font-weight: 700;
+    color: var(--alert);
+  }
+
+  .choices { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-m); }
+  .choice {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: var(--tap);
+    padding-inline: 0.75rem 1rem;
+    background: var(--white);
+    border: 2px solid var(--rule);
+    border-radius: var(--radius-inner);
+    font-weight: 400 !important;
+    cursor: pointer;
+  }
+  .choice:has(input:checked) { border-color: var(--green); }
+  .choice input { width: 1.25rem; height: 1.25rem; flex: none; margin: 0; }
+
+  .ask__send { justify-self: start; font-size: var(--step-1); }
+
+  .ask__status {
+    padding: var(--space-s) var(--space-m);
+    background: var(--white);
+    border: 2px dashed var(--green);
+    border-radius: var(--radius-inner);
+  }
+  .ask__status > * + * { margin-top: var(--space-2xs); }
+  .ask__status strong { color: var(--green); }
+  .ask__status:focus-visible { box-shadow: var(--focus-ring); outline: 3px solid transparent; outline-offset: 2px; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .ask__status:not([hidden]) { animation: status-in var(--dur-ui) var(--ease-out) both; }
+    @keyframes status-in { from { opacity: 0; transform: translateY(6px); } }
+  }
+  @media (max-width: 47.99rem) {
+    .ask__send { justify-self: stretch; }
+  }
+</style>

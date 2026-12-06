@@ -1,0 +1,35 @@
+---
+// A plain contact card for the admissions office: its name, its head and a tappable email.
+// Facts come from `offices` in src/data/site.ts.
+import type { Office } from '../../data/site';
+interface Props { office: Office }
+const { office } = Astro.props;
+---
+<aside class="ask" aria-label={`Contact: ${office.name}`}>
+  <p class="ask__label">Admissions office</p>
+  <p class="ask__name">{office.name}</p>
+  {office.head && <p class="ask__head">{office.head}{office.role && `, ${office.role}`}</p>}
+  {office.email && (
+    <a class="ask__mail" href={`mailto:${office.email}`}>{office.email}</a>
+  )}
+</aside>
+
+<style>
+  .ask {
+    padding: var(--space-s) var(--space-m);
+    background: var(--paper-2);
+    border-radius: var(--radius-inner);
+    border: 2px solid var(--green);
+    max-width: 40rem;
+  }
+  .ask__label { font-size: var(--step--1); font-weight: 700; color: var(--green); }
+  .ask__name { margin-top: 0.125rem; font-weight: 700; font-size: var(--step-1); line-height: 1.25; }
+  .ask__head { margin-top: 0.125rem; font-size: var(--step--1); color: var(--ink-soft); }
+  .ask__mail {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+</style>

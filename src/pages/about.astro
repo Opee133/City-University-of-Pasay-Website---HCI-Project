@@ -1,0 +1,441 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site, identity, contact } from '../data/site';
+import {
+  historyPeople, hymn, managementCommittee, deans, associateDeans, departmentHeads, directors, tesdaTvi,
+} from '../components/about/about-facts';
+
+const president = managementCommittee[0];
+const vps = managementCommittee.slice(1);
+
+// History as a route: dated stops only where the source gives a date. Each body restates
+// .bunshin/harvest/text/about-us__history.txt without additions.
+const stops: { when: string; datetime?: string; title: string; body: string[] }[] = [
+  {
+    when: site.foundedText,
+    datetime: site.founded,
+    title: 'Founded by city ordinance',
+    body: [
+      `Then-${identity.founder} and the City Councilors conceived the university to give quality education at minimal cost to the less privileged but deserving students of the city, and to others who meet the admission requirements set by the Board of Regents.`,
+    ],
+  },
+  {
+    when: '1994',
+    datetime: '1994',
+    title: 'The first evening classes',
+    body: [
+      `${identity.firstYear.students} students and ${identity.firstYear.faculty} faculty members met only in the evening, at ${historyPeople.firstVenue}. ${historyPeople.workingGroup} formed the working group.`,
+    ],
+  },
+  {
+    when: 'Next',
+    title: 'Recognized as an institution of higher learning',
+    body: [
+      `${historyPeople.recognition} paved the way for the recognition, which led to the approval of programs by the Commission on Higher Education (CHED).`,
+      `${historyPeople.supporter} gave consultative and personnel services and the use of school buildings, classrooms, desks, boards, and some supplies and equipment.`,
+    ],
+  },
+  {
+    when: 'Today',
+    title: 'Today',
+    body: [
+      'The university offers degree programs in teacher education, law, business education, nursing and health education, hotel and restaurant management, computer education, and HRM.',
+      'The School of Law is headed by young and dynamic law professors committed to producing new lawyers for the country.',
+      `The School of Graduate Studies offers two graduate degree programs, in educational management and public governance, and serves as the research center through faculty resources, data banking and research forums. All ${historyPeople.gradFaculty} of its faculty members hold doctoral degrees in those fields.`,
+      'CUP is focusing on accreditation, which is expected to bring quality assurance and organizational stability.',
+    ],
+  },
+];
+
+const sections = [
+  { id: 'history', label: 'History' },
+  { id: 'seal', label: 'The seal' },
+  { id: 'vision-mission', label: 'Vision and mission' },
+  { id: 'values', label: 'Core values' },
+  { id: 'hymn', label: 'CUP Hymn' },
+  { id: 'leadership', label: 'Leadership' },
+  { id: 'tesda-tvi', label: 'CUP-TESDA TVI' },
+];
+---
+<Base
+  title="About CUP"
+  description={`${site.name}, founded by Pasay City ordinance on ${site.foundedText}: history, vision, mission, core values, the CUP Hymn and university officials.`}
+>
+  <PageHeader
+    title="About CUP"
+    lead={`Founded by city ordinance on ${site.foundedText} to give quality education at minimal cost to the less privileged but deserving students of the city.`}
+  />
+
+  <div class="wrap about">
+    <nav class="toc" aria-label="On this page">
+      <ul>
+        {sections.map((s) => <li><a href={`#${s.id}`}>{s.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="origins">
+    <section id="history" class="history" aria-labelledby="history-title">
+      <h2 id="history-title" class="h-section">History</h2>
+      <ol class="stops">
+        {stops.map((s) => (
+          <li class="stop">
+            <span class="stop__dot" aria-hidden="true"></span>
+            <div class="stop__body">
+              <p class="stop__when num">
+                {s.datetime ? <time datetime={s.datetime}>{s.when}</time> : s.when}
+              </p>
+              <h3 class={s.title === s.when ? "visually-hidden" : "stop__title"}>{s.title}</h3>
+              {s.body.map((para) => <p class="stop__text">{para}</p>)}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section id="seal" class="seal" aria-labelledby="seal-title">
+      <img
+        class="seal__img"
+        src="/img/seal-192.webp"
+        width="192" height="172"
+        alt={`Seal of ${site.name}: green and gold, with the words ${site.motto} and 1994`}
+        loading="lazy" decoding="async"
+      />
+      <div class="seal__text prose">
+        <h2 id="seal-title" class="h-section">The seal</h2>
+        <p>
+          Green and gold, with the motto <span lang="fil">“{site.motto}”</span>{' '}
+          and the founding year, <time datetime="1994">1994</time>.
+        </p>
+        <p>
+          Partners: {identity.partners.join(', ')}.
+        </p>
+      </div>
+    </section>
+    </div>
+
+    <section id="vision-mission" class="vm" aria-labelledby="vm-title">
+      <h2 id="vm-title" class="visually-hidden">Vision and mission</h2>
+      <div class="board board--deep vm__vision">
+        <div class="board__inner">
+          <h3 class="display vm__word">Vision</h3>
+          <p class="vm__lead">{identity.vision}</p>
+        </div>
+      </div>
+      <div class="vm__mission">
+        <h3 class="h-section">Mission</h3>
+        <p class="vm__intro">CUP commits to:</p>
+        <ol class="mission">
+          {identity.mission.map((m, i) => (
+            <li><span class="mission__n num" aria-hidden="true">{i + 1}</span><span>{m}</span></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <section id="values" aria-labelledby="values-title">
+      <h2 id="values-title" class="h-section">Core values</h2>
+      <ul class="values">
+        {identity.values.map((v) => (
+          <li class="board values__board">
+            <div class="board__inner values__inner">
+              <span class="display values__word">{v}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="hymn" class="hymn" aria-labelledby="hymn-title">
+      <h2 id="hymn-title" class="h-section">CUP Hymn</h2>
+      <p class="hymn__note">The university hymn, sung in Filipino.</p>
+      <div class="hymn__verse" lang="fil">
+        {hymn.map((stanza) => (
+          <p class="hymn__stanza">
+            {stanza.map((line, i) => (<>{line}{i < stanza.length - 1 && <br />}</>))}
+          </p>
+        ))}
+      </div>
+    </section>
+
+    <section id="leadership" class="lead" aria-labelledby="lead-title">
+      <h2 id="lead-title" class="h-section">Leadership</h2>
+      <div class="board lead__pres">
+        <div class="board__inner">
+          <p class="lead__role">{president.role}</p>
+          <p class="display lead__name">{president.name}</p>
+        </div>
+      </div>
+
+      <div class="lead__grid">
+        <div>
+          <h3 class="lead__h">Management committee</h3>
+          <dl class="people">
+            {vps.map((p) => (<div class="people__row"><dt>{p.role}</dt><dd>{p.name}</dd></div>))}
+          </dl>
+        </div>
+        <div>
+          <h3 class="lead__h">Deans</h3>
+          <dl class="people">
+            {deans.map((p) => (<div class="people__row"><dt>{p.role}</dt><dd>{p.name}</dd></div>))}
+          </dl>
+          <h3 class="lead__h lead__h--sub">Associate deans</h3>
+          <dl class="people">
+            {associateDeans.map((p) => (<div class="people__row"><dt>{p.role}</dt><dd>{p.name}</dd></div>))}
+          </dl>
+        </div>
+        <div>
+          <h3 class="lead__h">Directors</h3>
+          <dl class="people">
+            {directors.map((p) => (<div class="people__row"><dt>{p.role}</dt><dd>{p.name}</dd></div>))}
+          </dl>
+        </div>
+      </div>
+
+      <details class="heads">
+        <summary class="heads__summary">
+          <h3 class="lead__h heads__h">Academic department heads ({departmentHeads.length})</h3>
+        </summary>
+        <dl class="people heads__list">
+          {departmentHeads.map((p) => (<div class="people__row"><dt>{p.role}</dt><dd>{p.name}</dd></div>))}
+        </dl>
+      </details>
+
+      <div class="alumni">
+        <h3 class="lead__h">Alumni</h3>
+        <dl class="people alumni__list">
+          <div class="people__row"><dt>{identity.alumni.name}, Department Head</dt><dd>{identity.alumni.head}</dd></div>
+        </dl>
+      </div>
+
+      <p class="lead__ask">
+        Need to reach an official? Write to <a href={`mailto:${contact.emails.inquiry}`}>{contact.emails.inquiry}</a>{' '}
+        or see <a href="/student-services/">Student services</a> for each office.
+      </p>
+    </section>
+
+    <section id="tesda-tvi" class="tvi" aria-labelledby="tvi-title">
+      <h2 id="tvi-title" class="h-section">CUP-TESDA TVI</h2>
+      <dl class="people tvi__list">
+        {tesdaTvi.map((p) => (<div class="people__row"><dt>{p.role}</dt><dd>{p.name}</dd></div>))}
+      </dl>
+    </section>
+
+  </div>
+</Base>
+
+<style>
+  .about { padding-top: var(--gap-board); }
+  .about > section { margin-top: var(--space-2xl); }
+  .about > .toc + .origins { margin-top: var(--space-xl); }
+  .about > .origins { margin-top: var(--space-2xl); }
+
+  /* ---------- In-page index ---------- */
+  .toc ul {
+    list-style: none;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2xs);
+  }
+  .toc a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--green);
+    border-radius: var(--radius-btn);
+    background: var(--white);
+    color: var(--green);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .toc a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+  }
+
+  /* ---------- History route ---------- */
+  .stops { list-style: none; padding: 0; margin-top: var(--space-m); max-width: 52rem; }
+  .stop {
+    position: relative;
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: var(--space-s);
+    padding-bottom: var(--space-l);
+  }
+  .stop:last-child { padding-bottom: 0; }
+  .stop:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 19px;
+    top: 22px;
+    bottom: -22px;
+    width: 6px;
+    background: var(--green);
+  }
+  .stop__dot {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--sign);
+    border: 5px solid var(--green);
+  }
+  .stop__body { padding-top: 0.35rem; }
+  .stop__when {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: var(--step-2);
+    line-height: 1;
+    color: var(--green);
+  }
+  .stop__title { margin-top: 0.375rem; font-size: var(--step-1); line-height: 1.25; }
+  .stop__text { margin-top: 0.375rem; max-width: 62ch; color: var(--ink); font-size: var(--step-0); }
+
+  /* ---------- Vision and mission ---------- */
+  .vm {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--gap-board);
+    align-items: start;
+  }
+  .vm__word { color: var(--sign); font-size: var(--step-5); }
+  .vm__lead { margin-top: var(--space-s); font-size: var(--step-2); line-height: 1.35; max-width: 34ch; }
+  .vm__mission {
+    background: var(--white);
+    border: 2px solid var(--green);
+    border-radius: var(--radius-board);
+    padding: clamp(1.25rem, 0.8rem + 2vw, 2rem);
+  }
+  .vm__intro { margin-top: var(--space-2xs); color: var(--ink-soft); }
+  .mission { list-style: none; padding: 0; margin-top: var(--space-s); display: grid; gap: var(--space-s); }
+  .mission li { display: grid; grid-template-columns: 2.25rem 1fr; gap: var(--space-xs); align-items: start; }
+  .mission__n {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--green);
+    color: var(--sign);
+    font-weight: 700;
+  }
+  .mission li > span:last-child { padding-top: 0.25rem; }
+
+  /* ---------- Core values ---------- */
+  .values {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-s);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--gap-board);
+  }
+  .values__board { display: flex; }
+  .values__inner { flex: 1; display: flex; align-items: flex-end; min-height: 11rem; }
+  .values__word { color: var(--sign); font-size: var(--step-3); overflow-wrap: break-word; }
+
+  /* ---------- Hymn ---------- */
+  .hymn__note { margin-top: var(--space-2xs); color: var(--ink-soft); }
+  .hymn__verse {
+    margin-top: var(--space-m);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l);
+    max-width: 68rem;
+  }
+  .hymn__stanza {
+    font-size: var(--step-1);
+    line-height: 1.6;
+    padding-left: var(--space-s);
+  }
+
+  /* ---------- Leadership ---------- */
+  .lead__pres { margin-top: var(--space-s); }
+  .lead__role { color: var(--mint); font-weight: 700; }
+  .lead__name { color: var(--sign); font-size: var(--step-4); margin-top: var(--space-2xs); }
+  .lead__grid {
+    margin-top: var(--space-l);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-l);
+  }
+  .lead__h { font-size: var(--step-1); color: var(--green); }
+  .people { margin-top: var(--space-xs); }
+  .people__row { padding-block: 0.625rem; border-top: 1px solid var(--rule); }
+  .people__row:last-child { border-bottom: 1px solid var(--rule); }
+  .people dt { font-size: var(--step--1); color: var(--ink-soft); }
+  .people dd { font-weight: 700; }
+  .lead__h--sub { margin-top: var(--space-m); }
+  .heads { margin-top: var(--space-l); }
+  .heads__summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: var(--tap);
+    cursor: pointer;
+    list-style: none;
+  }
+  .heads__summary::-webkit-details-marker { display: none; }
+  .heads__summary::before {
+    content: '+';
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--green);
+    color: var(--sign);
+    font-size: var(--step-1);
+    font-weight: 700;
+    line-height: 1;
+  }
+  .heads[open] > .heads__summary::before { content: '\2212'; }
+  .heads__h { display: inline; }
+  @media (hover: hover) and (pointer: fine) {
+    .heads__summary:hover .heads__h { text-decoration: underline; text-underline-offset: 0.2em; }
+  }
+  .heads__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: var(--space-l);
+  }
+  .heads__list .people__row:last-child { border-bottom: 0; }
+  .alumni { margin-top: var(--space-l); max-width: 30rem; }
+  .tvi__list { max-width: 30rem; }
+  .lead__ask { margin-top: var(--space-m); max-width: var(--measure); }
+  .lead__ask a { overflow-wrap: anywhere; }
+
+  /* ---------- Seal ---------- */
+  /* Beside the history on wide screens, so it closes nothing and dangles nowhere */
+  .seal { display: flex; align-items: center; gap: var(--space-l); margin-top: var(--space-2xl); }
+  .seal__img { width: 192px; flex: none; }
+  @media (min-width: 64rem) {
+    .origins { display: grid; grid-template-columns: minmax(0, 1fr) 20rem; gap: var(--space-xl); align-items: start; }
+    .seal {
+      position: sticky; top: 6rem; margin-top: 0;
+      flex-direction: column; align-items: flex-start; gap: var(--space-s);
+      padding: var(--space-m); background: var(--white);
+      border: 1px solid var(--rule); border-top: 4px solid var(--sign);
+    }
+    .seal__img { width: 128px; }
+  }
+
+  /* ---------- Density steps ---------- */
+  @media (max-width: 63.99rem) {
+    .vm { grid-template-columns: 1fr; }
+    .lead__grid { grid-template-columns: 1fr 1fr; }
+    .heads__list { grid-template-columns: 1fr 1fr; }
+    .hymn__verse { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 47.99rem) {
+    .values { grid-template-columns: 1fr; }
+    .values__inner { min-height: 0; }
+    .lead__grid, .hymn__verse, .heads__list { grid-template-columns: 1fr; }
+    .hymn__stanza { padding-left: 0; }
+    .seal { flex-direction: column; align-items: flex-start; }
+    .seal__img { width: 128px; }
+  }
+</style>

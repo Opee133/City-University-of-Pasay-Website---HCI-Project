@@ -1,0 +1,81 @@
+---
+// One admission test form as a board: its title, school year and QR code, as on the current
+// site ("Admission Test Form (Scan the QR code)"). When the university publishes the form's
+// web address (form.url in src/data/site.ts), a direct link appears as well.
+interface Props {
+  form: { id: string; title: string; year: string; url: string | null; qr: string };
+}
+const { form } = Astro.props;
+const titleId = `form-${form.id}-title`;
+---
+<article id={`form-${form.id}`} class="board fboard" aria-labelledby={titleId}>
+  <div class="board__inner fboard__inner">
+    <div class="fboard__text">
+      <h3 id={titleId} class="display fboard__title">{form.title} Form</h3>
+      <p class="fboard__year">School year <span class="num">{form.year}</span></p>
+
+      {form.url && (
+        <a class="btn btn--sign fboard__go" href={form.url} rel="noopener" target="_blank">
+          Start the {form.title} Form <span class="arrow" aria-hidden="true">→</span>
+          <span class="visually-hidden">(opens in a new tab)</span>
+        </a>
+      )}
+    </div>
+
+    <figure class="fboard__qr">
+      <img
+        src={form.qr}
+        width="320" height="414"
+        alt={`QR code for the ${form.title} Form, school year ${form.year}`}
+        loading="lazy" decoding="async"
+      />
+      <figcaption>Scan the QR code</figcaption>
+    </figure>
+  </div>
+</article>
+
+<style>
+  .fboard { height: 100%; scroll-margin-top: var(--space-l); }
+  .fboard__inner {
+    height: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-l);
+    align-items: start;
+  }
+  .fboard__text { min-width: 0; }
+  .fboard__title {
+    color: var(--sign);
+    font-size: var(--step-3);
+  }
+  .fboard__year {
+    margin-top: var(--space-2xs);
+    color: var(--mint);
+    font-weight: 700;
+  }
+  .fboard__go { margin-top: var(--space-m); font-size: var(--step-1); }
+
+  .fboard__qr { width: 11rem; margin: 0; }
+  .fboard__qr img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-inner);
+    background: var(--white);
+  }
+  .fboard__qr figcaption {
+    margin-top: var(--space-2xs);
+    font-size: var(--step--1);
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--mint);
+    text-align: center;
+  }
+
+  /* Phones: the QR code moves under the title, centered and large enough to scan from another screen */
+  @media (max-width: 47.99rem) {
+    .fboard__inner { grid-template-columns: 1fr; }
+    .fboard__qr { width: min(240px, 100%); min-width: 200px; justify-self: center; }
+    .fboard__go { width: 100%; }
+  }
+</style>

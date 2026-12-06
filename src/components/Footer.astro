@@ -1,0 +1,100 @@
+---
+import { site, contact, nav, identity } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="foot">
+  <div class="wrap foot__grid">
+    <div class="foot__id">
+      <img src="/img/seal-192.webp" width="96" height="86" alt={`Seal of ${site.name}: ${site.motto}, 1994`} loading="lazy" />
+      <p class="foot__name">{site.name}</p>
+      <p class="foot__sub">Formerly {site.formerName}. Founded by city ordinance, <time datetime={site.founded}>{site.foundedText}</time>.</p>
+    </div>
+
+    <div>
+      <h2 class="foot__h">Visit or call</h2>
+      <address>
+        {contact.address.street}<br />
+        {contact.address.city} {contact.address.postal}<br />
+        {contact.phones.map((p, i) => (
+          <>
+            <a class="num" href={`tel:${p.tel}`}>{p.label}</a>{i < contact.phones.length - 1 ? ' · ' : ''}
+          </>
+        ))}<br />
+        <a href={`mailto:${contact.emails.inquiry}`}>{contact.emails.inquiry}</a>
+      </address>
+      <p><a href={contact.mapsQuery} rel="noopener">Open in Google Maps</a></p>
+    </div>
+
+    <div>
+      <h2 class="foot__h">Pages</h2>
+      <ul class="foot__links">
+        <li><a href="/">Home</a></li>
+        {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
+      </ul>
+    </div>
+
+    <div>
+      <h2 class="foot__h">Follow</h2>
+      <ul class="foot__links">
+        <li><a href={contact.facebook} rel="noopener">CUP on Facebook</a></li>
+        <li><a href={contact.cscFacebook} rel="noopener">Central Student Council</a></li>
+      </ul>
+      <h2 class="foot__h">Partners</h2>
+      <p class="foot__partners">{identity.partners.join(' · ')}</p>
+    </div>
+  </div>
+  <div class="wrap foot__base">
+    <p>© <span class="num">{year}</span> {site.name}. A student redesign prototype; not the official site.</p>
+  </div>
+</footer>
+
+<style>
+  .foot {
+    background: var(--green-deep);
+    color: var(--white);
+    padding-block: var(--space-2xl) var(--space-l);
+    border-top: 4px solid var(--sign);
+  }
+  .foot a { color: var(--white); }
+  .foot__grid {
+    display: grid;
+    gap: var(--space-l);
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  }
+  .foot__id img { width: 96px; margin-bottom: var(--space-s); }
+  .foot__name {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: var(--step-2);
+    text-transform: uppercase;
+    color: var(--sign);
+    line-height: 1;
+  }
+  .foot__sub { margin-top: var(--space-2xs); color: var(--mint); max-width: 32ch; }
+  .foot__h {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: var(--step-1);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--sign);
+    margin-bottom: var(--space-2xs);
+  }
+  .foot__h + * { margin-top: 0; }
+  * + .foot__h { margin-top: var(--space-m); }
+  address { font-style: normal; line-height: 1.8; }
+  .foot__links { list-style: none; padding: 0; }
+  /* one link per line, each a full 44px tap target */
+  .foot__links a { display: flex; align-items: center; min-height: var(--tap); }
+  @media (max-width: 47.99rem) {
+    .foot__grid { grid-template-columns: 1fr; }
+  }
+  .foot__partners { color: var(--mint); }
+  .foot__base {
+    margin-top: var(--space-xl);
+    padding-top: var(--space-s);
+    border-top: 1px solid rgb(255 255 255 / 0.2);
+    color: var(--mint);
+    font-size: var(--step--1);
+  }
+</style>

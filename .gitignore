@@ -1,0 +1,37 @@
+# pipeline working files (harvest, captures); keep the final report
+.bunshin/*
+!.bunshin/report.md
+
+# local AI tooling and editor settings
+.claude/
+.agents/
+.codex/
+.vscode/
+.impeccable/*
+!.impeccable/design.json
+.astro-build.log
+
+# build output
+dist/
+# generated types
+.astro/
+
+# dependencies
+node_modules/
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+
+# environment variables
+.env
+.env.production
+
+# macOS-specific files
+.DS_Store
+
+# jetbrains setting folder
+.idea/

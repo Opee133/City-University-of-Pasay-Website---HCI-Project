@@ -1,0 +1,31 @@
+---
+// The page's own signboard: one destination word, a short plain subline.
+interface Props { title: string; lead?: string }
+const { title, lead } = Astro.props;
+// The longest word sets the size, so the destination word fills the board width on phones.
+const chars = Math.max(...title.split(/\s+/).map((w) => w.length));
+---
+<div class="wrap phead">
+  <div class="board">
+    <div class="board__inner">
+      <h1 class="display phead__title" style={`--chars:${chars}`}>{title}</h1>
+      {lead && <p class="phead__lead">{lead}</p>}
+      <slot />
+    </div>
+  </div>
+</div>
+
+<style>
+  .phead { margin-top: var(--gap-board); }
+  .phead__title {
+    color: var(--sign);
+    /* 100cqi is the board's inner width; 0.5em is the display face's widest-case uppercase advance (tuned at 320, 390, 768, 1440) */
+    font-size: clamp(3rem, calc(100cqi / (var(--chars) * 0.5)), 6rem); /* 6rem cap: --step-5 is under 3rem on phones and would block the fit */
+  }
+  .phead__lead {
+    margin-top: var(--space-xs);
+    font-size: var(--step-1);
+    max-width: 60ch;
+    color: var(--white);
+  }
+</style>

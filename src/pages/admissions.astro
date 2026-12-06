@@ -1,0 +1,94 @@
+---
+// Admissions: what the current site offers, the online admission services. Two admission test
+// forms (College, Graduate Studies) for school year 2025-2026, each reached by its QR code.
+// Every fact comes from src/data/site.ts.
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import FormBoard from '../components/admissions/FormBoard.astro';
+import AskOffice from '../components/admissions/AskOffice.astro';
+import { site, contact, admissionForms, offices } from '../data/site';
+
+const osa = offices.find((o) => o.slug === 'osa')!;
+
+const description = `Online admission services of ${site.name}: the College Admission Test Form and the Graduate Studies Admission Test Form, school year 2025–2026.`;
+---
+<Base title="Admissions" description={description}>
+  <PageHeader
+    title="Admissions"
+    lead="Online admission services: the admission test forms for school year 2025–2026."
+  />
+
+  <div class="wrap adm">
+    <section id="admission-test" class="services" aria-labelledby="admission-test-title">
+      <h2 id="admission-test-title" class="h-section">Online admission services</h2>
+      <p class="services__lead">Scan the QR code on the form for your program.</p>
+
+      <div class="forms">
+        {admissionForms.map((f) => <FormBoard form={f} />)}
+      </div>
+
+      <div class="services__office">
+        <AskOffice office={osa} />
+      </div>
+    </section>
+
+    <section class="call" aria-labelledby="call-title">
+      <div class="board board--deep">
+        <div class="board__inner call__inner">
+          <h2 id="call-title" class="display call__title">Still unsure?</h2>
+          <p class="call__lead">Call or email the university.</p>
+          <ul class="call__list">
+            {contact.phones.map((p) => (
+              <li><a class="btn btn--on-green num" href={`tel:${p.tel}`}>Call {p.label}</a></li>
+            ))}
+            <li><a class="btn btn--on-green call__mail" href={`mailto:${contact.emails.inquiry}`}>{contact.emails.inquiry}</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .adm { margin-top: var(--gap-board); }
+  .adm > .call { margin-top: var(--space-2xl); }
+
+  .services { scroll-margin-top: var(--space-l); }
+  .services > .h-section { font-size: var(--step-4); }
+  .services__lead {
+    margin-top: var(--space-xs);
+    font-size: var(--step-1);
+    max-width: 60ch;
+  }
+
+  .forms {
+    margin-top: var(--space-m);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--gap-board);
+  }
+
+  .services__office { margin-top: var(--space-m); }
+
+  /* ---------- Still unsure ---------- */
+  .call__title { color: var(--sign); font-size: var(--step-4); }
+  .call__lead { margin-top: var(--space-xs); font-size: var(--step-1); max-width: 56ch; }
+  .call__list {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-m);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs);
+  }
+  .call__mail { overflow-wrap: anywhere; }
+
+  /* ---------- Density steps ---------- */
+  @media (max-width: 63.99rem) {
+    .forms { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 47.99rem) {
+    .call__list { flex-direction: column; }
+    .call__list .btn { width: 100%; }
+  }
+</style>

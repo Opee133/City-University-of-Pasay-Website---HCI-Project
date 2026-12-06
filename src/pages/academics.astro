@@ -1,0 +1,206 @@
+---
+// /academics/: every college and school as a destination board, plus TESDA short courses.
+// Fixes FAULTS A5 (programs buried in accordions), A6 (program list as an image of text),
+// C2 (acronym menu) and C4 (one name per college, variants noted).
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import CollegeBoard from '../components/academics/CollegeBoard.astro';
+import { programDescriptions } from '../components/academics/programs';
+import { site, colleges, tesda } from '../data/site';
+
+const graduateSlugs = ['law', 'graduate-school'];
+const undergrad = colleges.filter((c) => !graduateSlugs.includes(c.slug));
+const graduate = colleges.filter((c) => graduateSlugs.includes(c.slug));
+
+// Boards keep the site.ts order (the same order as Home). Each takes the full width, so no
+// board ever stretches beside a taller neighbour: a single-program college lays its one
+// program beside its name, a multi-program college lists its programs below.
+const placed = colleges.map((c) => ({ college: c, span: (c.programs.length > 1 ? 'both' : 'single-wide') as 'both' | 'single-wide' }));
+const programCount = colleges.reduce((n, c) => n + c.programs.length, 0);
+
+const provider = { '@type': 'CollegeOrUniversity', name: site.name };
+const schema: Record<string, unknown>[] = [
+  ...colleges.flatMap((c) =>
+    c.programs.map((p) => {
+      const description = programDescriptions[`${c.slug}|${p.name}`];
+      return {
+        '@context': 'https://schema.org',
+        '@type': 'EducationalOccupationalProgram',
+        name: p.name,
+        ...(p.abbr ? { alternateName: p.abbr } : {}),
+        ...(description ? { description } : {}),
+        provider: { ...provider, department: { '@type': 'CollegeOrUniversity', name: c.name } },
+      };
+    }),
+  ),
+  ...tesda.map((p) => ({
+    '@context': 'https://schema.org',
+    '@type': 'EducationalOccupationalProgram',
+    name: `${p.name}${p.note ? ` ${p.note}` : ''}`,
+    ...(programDescriptions[`tesda|${p.name}`] ? { description: programDescriptions[`tesda|${p.name}`] } : {}),
+    ...(p.note ? { educationalCredentialAwarded: `TESDA National Certificate ${p.note.replace('NC ', '')}` } : {}),
+    provider,
+  })),
+];
+---
+<Base
+  title="Academics"
+  description={`Every program at ${site.name}: ${colleges.length} colleges and schools with their degrees and majors, plus TESDA short courses.`}
+  schema={schema}
+>
+  <PageHeader
+    title="Academics"
+    lead={`${colleges.length} colleges and schools, ${programCount} programs, and TESDA short courses. Find your destination, then read what you will study.`}
+  />
+
+  <div class="wrap acad">
+    <nav id="all-colleges" class="jump" aria-label="Colleges and schools on this page">
+      <div class="jump__group">
+        <p class="jump__label" id="jump-ug">College degrees</p>
+        <ul class="jump__list" aria-labelledby="jump-ug">
+          {undergrad.map((c) => (
+            <li><a class="jump__board" href={`#${c.slug}`}><span class="jump__name">{c.board}</span><span class="jump__what">{c.summary}</span></a></li>
+          ))}
+        </ul>
+      </div>
+      <div class="jump__group">
+        <p class="jump__label" id="jump-gr">Law and graduate studies</p>
+        <ul class="jump__list" aria-labelledby="jump-gr">
+          {graduate.map((c) => (
+            <li><a class="jump__board" href={`#${c.slug}`}><span class="jump__name">{c.board}</span><span class="jump__what">{c.summary}</span></a></li>
+          ))}
+        </ul>
+        <p class="jump__label" id="jump-sc">Short courses</p>
+        <ul class="jump__list" aria-labelledby="jump-sc">
+          <li><a class="jump__board" href="#tesda"><span class="jump__name">CUP-TESDA short courses</span><span class="jump__what">{tesda.map((t) => t.name).join(' · ')}</span></a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="boards">
+      {placed.map((p, i) => <CollegeBoard college={p.college} span={p.span} deep={i % 2 === 1} backHref="#all-colleges" />)}
+    </div>
+
+    <section id="tesda" class="tesda" aria-labelledby="tesda-title">
+      <h2 id="tesda-title" class="h-section">CUP-TESDA short courses</h2>
+      <ul class="tesda__list" role="list">
+        {tesda.map((t) => (
+          <li class="tesda__item">
+            <h3 class="tesda__name">{t.name}</h3>
+            {t.note && <p class="tesda__tag"><span class="num">{t.note}</span></p>}
+            {programDescriptions[`tesda|${t.name}`] && <p class="tesda__desc">{programDescriptions[`tesda|${t.name}`]}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="apply" aria-labelledby="apply-title">
+      <h2 id="apply-title" class="h-section">Found your program?</h2>
+      <p class="apply__lead">College degrees use the College Admission Test Form; graduate programs use the Graduate Studies Admission Test Form.</p>
+      <a class="btn btn--sign apply__go" href="/admissions/#admission-test">
+        Admission test forms <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .acad { margin-top: var(--gap-board); }
+
+  /* ---------- Jump list: small destination boards ---------- */
+  .jump {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-s) var(--gap-board);
+    align-items: start;
+  }
+  .jump__label {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--ink-soft);
+    margin-bottom: var(--space-3xs);
+  }
+  .jump__list + .jump__label { margin-top: var(--space-s); }
+  .jump__list { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+  .jump__board {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-s);
+    row-gap: 0.125rem;
+    justify-content: space-between;
+    align-items: baseline;
+    min-height: var(--tap);
+    padding: 0.5rem 1rem;
+    background: var(--green-deep);
+    border: 2px solid var(--white);
+    outline: 1px solid var(--sign);
+    outline-offset: -6px;
+    border-radius: var(--radius-inner);
+    color: var(--sign);
+    text-decoration: none;
+    transition: background-color var(--dur-micro) var(--ease-out);
+  }
+  .jump__name {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: var(--step-1);
+    line-height: 1.05;
+    letter-spacing: 0.01em;
+  }
+  .jump__what { color: var(--white); font-size: var(--step--1); }
+  @media (hover: hover) and (pointer: fine) {
+    .jump__board:hover { background: var(--green); }
+    .jump__board:hover .jump__name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.15em; }
+  }
+
+  /* ---------- College boards ---------- */
+  .boards {
+    margin-top: var(--space-2xl);
+    display: grid;
+    gap: var(--gap-board);
+  }
+  .jump { scroll-margin-top: 5rem; }
+
+  /* ---------- TESDA ---------- */
+  .tesda { margin-top: var(--space-2xl); scroll-margin-top: 5rem; }
+  .tesda__list {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-m);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: var(--gap-board);
+  }
+  .tesda__item {
+    padding: var(--space-m);
+    background: var(--white);
+    border: 2px solid var(--green);
+    border-radius: var(--radius-inner);
+  }
+  .tesda__name { font-size: var(--step-2); color: var(--green); line-height: 1.2; }
+  .tesda__tag { margin-top: var(--space-2xs); }
+  .tesda__tag .num {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    background: var(--green);
+    color: var(--sign);
+    border-radius: 4px;
+    font-weight: 700;
+    font-size: var(--step--1);
+    letter-spacing: 0.03em;
+  }
+  .tesda__desc { margin-top: var(--space-xs); max-width: 60ch; }
+
+  /* ---------- Apply ---------- */
+  .apply { margin-top: var(--space-2xl); }
+  .apply__lead { margin-top: var(--space-2xs); max-width: var(--measure); }
+  .apply__go { margin-top: var(--space-m); font-size: var(--step-1); }
+
+  @media (max-width: 47.99rem) {
+    .jump { grid-template-columns: 1fr; }
+    .jump__board { flex-direction: column; align-items: flex-start; }
+  }
+</style>

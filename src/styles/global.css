@@ -1,0 +1,286 @@
+/* Fonts: self-hosted variable WOFF2 (impeccable font-fetch). One file per subset serves every weight. */
+@font-face {
+  font-family: "Big Shoulders Display";
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+  src: url("/fonts/big-shoulders-display-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Big Shoulders Display";
+  font-style: normal;
+  font-weight: 700 900;
+  font-display: swap;
+  src: url("/fonts/big-shoulders-display-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-next-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-next-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/atkinson-hyperlegible-next-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ---------- Tokens ---------- */
+:root {
+  /* Inks */
+  --green: #0e4d2b;        /* board green */
+  --green-deep: #08331c;   /* destination boards, top bar */
+  --sign: #f4c21b;         /* sign yellow: on green only, or as a button fill with ink text */
+  --white: #ffffff;
+  --ink: #111613;
+  --ink-soft: #3c4a41;     /* secondary text: 8.2:1 on paper, 9.3:1 on white */
+  --paper: #eef1ec;        /* page ground */
+  --paper-2: #e2e8e1;      /* quiet wells */
+  --mint: #cfe3d5;         /* secondary text: 7.4:1 on green, 10.4:1 on green-deep */
+  --rule: #b9c6bc;
+  --alert: #c8102e;        /* alerts only */
+
+  /* Tone roles */
+  --bg: var(--paper);
+  --text: var(--ink);
+  --text-muted: var(--ink-soft);
+  --link: var(--green);
+  --focus: var(--sign);
+  --focus-ring: 0 0 0 3px var(--ink), 0 0 0 6px var(--sign);
+
+  /* Type */
+  --font-display: "Big Shoulders Display", "Arial Narrow", sans-serif;
+  --font-text: "Atkinson Hyperlegible Next", "Segoe UI", system-ui, sans-serif;
+  --step--1: clamp(0.875rem, 0.85rem + 0.1vw, 0.9375rem);
+  --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.0625rem);
+  --step-1: clamp(1.1875rem, 1.12rem + 0.3vw, 1.3125rem);
+  --step-2: clamp(1.4rem, 1.25rem + 0.7vw, 1.75rem);
+  --step-3: clamp(1.75rem, 1.45rem + 1.4vw, 2.5rem);
+  --step-4: clamp(2.25rem, 1.7rem + 2.6vw, 3.75rem);
+  --step-5: clamp(2.75rem, 1.6rem + 5.6vw, 6rem); /* display max 6rem */
+  --measure: 68ch;
+
+  /* Space */
+  --space-3xs: 0.25rem;
+  --space-2xs: 0.5rem;
+  --space-xs: 0.75rem;
+  --space-s: 1rem;
+  --space-m: 1.5rem;
+  --space-l: 2rem;
+  --space-xl: 3rem;
+  --space-2xl: clamp(3rem, 2rem + 4vw, 5.5rem);
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 3rem);
+  --wrap: 82rem;
+
+  /* Board geometry: hard cuts, small radii */
+  --radius-board: 10px;
+  --radius-inner: 6px;
+  --radius-btn: 6px;
+  --pin: 3px;              /* white pinstripe */
+  --inset: 2px;            /* yellow inset rule */
+  --gap-board: clamp(0.75rem, 0.5rem + 1vw, 1.25rem);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-micro: 160ms;
+  --dur-ui: 240ms;
+  --stagger: 40ms;
+
+  /* Touch */
+  --tap: 44px;
+  --bar-h: 66px;           /* mobile action bar: 2 x 0.625rem padding + 44px button + 2px border */
+
+  color-scheme: light;
+  accent-color: var(--green);
+}
+
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
+  scrollbar-color: var(--green) var(--paper-2);
+}
+/* Keep focused elements and anchor targets clear of the fixed mobile action bar */
+@media (max-width: 47.99rem) {
+  html { scroll-padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom) + 1rem); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+body {
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--green);
+}
+img, svg, video { display: block; max-width: 100%; height: auto; }
+input, button, textarea, select { font: inherit; color: inherit; }
+p, li, dd { text-wrap: pretty; }
+h1, h2, h3, h4 { line-height: 1.05; text-wrap: balance; }
+::selection { background: var(--sign); color: var(--ink); }
+
+a {
+  color: var(--link);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+}
+a:hover { text-decoration-thickness: 0.14em; }
+
+:focus-visible {
+  /* transparent outline: invisible normally, drawn by the system in forced-colors mode */
+  outline: 3px solid transparent;
+  outline-offset: 2px;
+  box-shadow: var(--focus-ring);
+  border-radius: 4px;
+}
+@media (forced-colors: active) {
+  :focus-visible { outline: 3px solid CanvasText; }
+}
+
+.num, time, table { font-variant-numeric: tabular-nums; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-s);
+  top: var(--space-s);
+  z-index: 100;
+  padding: var(--space-xs) var(--space-s);
+  background: var(--sign);
+  color: var(--ink);
+  font-weight: 700;
+  border-radius: var(--radius-btn);
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible { transform: none; }
+
+/* ---------- Layout helpers ---------- */
+.wrap {
+  width: min(100% - 2 * var(--gutter), var(--wrap));
+  margin-inline: auto;
+}
+.prose { max-width: var(--measure); }
+.prose > * + * { margin-top: var(--space-s); }
+.stack > * + * { margin-top: var(--stack, var(--space-m)); }
+
+/* ---------- Signboard primitives (shared by every page) ---------- */
+.board {
+  background: var(--green);
+  color: var(--white);
+  border-radius: var(--radius-board);
+  padding: clamp(6px, 0.4rem + 0.3vw, 10px);
+}
+.board__inner {
+  border: var(--pin) solid var(--white);
+  border-radius: var(--radius-inner);
+  outline: var(--inset) solid var(--sign);
+  outline-offset: calc(-1 * (var(--pin) + 7px));
+  padding: clamp(1.25rem, 0.75rem + 2.5vw, 2.5rem);
+  /* the destination word sizes itself to the board's width (cqi) */
+  container-type: inline-size;
+}
+.board--deep { background: var(--green-deep); }
+
+.display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 0.92;
+}
+
+.h-section {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: var(--step-3);
+  letter-spacing: 0.01em;
+  color: var(--green);
+}
+
+/* Buttons: the yellow board button is the one primary action per screen */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: var(--tap);
+  padding: 0.75em 1.25em;
+  border-radius: var(--radius-btn);
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  border: 3px solid var(--ink);
+  transition: transform var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+  text-wrap: balance;
+}
+.btn--sign { background: var(--sign); color: var(--ink); }
+.btn--green { background: var(--green); color: var(--white); border-color: var(--green); }
+.btn--ghost { background: transparent; color: var(--green); border-color: var(--green); }
+.btn--on-green { background: transparent; color: var(--white); border-color: var(--white); }
+.btn:active { transform: translateY(1px); }
+@media (hover: hover) and (pointer: fine) {
+  .btn--sign:hover { background: #ffd23f; }
+  .btn--green:hover { background: var(--green-deep); }
+  .btn--ghost:hover, .btn--on-green:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+}
+/* Arrows are drawn, not typed: the glyph in the markup stays for no-CSS reading; text-indent pushes it out of the clipped box */
+.arrow {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  overflow: hidden;
+  white-space: nowrap;
+  text-indent: 2em;
+  vertical-align: -0.125em;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M2 8h11M9 4l4 4-4 4' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'/></svg>") center / contain no-repeat;
+  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M2 8h11M9 4l4 4-4 4' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'/></svg>") center / contain no-repeat;
+}
+.arrow--out {
+  -webkit-mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M4 12l8-8M6 4h6v6' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'/></svg>");
+  mask-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M4 12l8-8M6 4h6v6' fill='none' stroke='black' stroke-width='2' stroke-linecap='square'/></svg>");
+}
+.btn .arrow { width: 1.1em; height: 1.1em; transition: transform var(--dur-micro) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover .arrow { transform: translateX(3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

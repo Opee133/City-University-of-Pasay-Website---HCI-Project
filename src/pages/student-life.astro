@@ -1,0 +1,153 @@
+---
+// OWNER: page clone (student-life).
+// Sources: .bunshin/harvest/text/student-mandated-organization.txt (the only organization listed is
+// the Central Student Council), about-us__alumni.txt, about-us__partners.txt. Every fact is read
+// from src/data/site.ts. Only what the current site shows is on this page.
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { site, contact, identity } from '../data/site';
+
+// Partner logos: public/img/partner-<lowercase name>.webp (converted from
+// .bunshin/harvest/img/47-50-about-us__partners.*; see public/img/PROVENANCE.md).
+const partners = identity.partners.map((name) => ({
+  name,
+  logo: `/img/partner-${name.toLowerCase()}.webp`,
+}));
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: 'Central Student Council',
+    alternateName: 'CSC',
+    sameAs: [contact.cscFacebook],
+    parentOrganization: { '@type': 'CollegeOrUniversity', name: site.name },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: identity.alumni.name,
+    parentOrganization: { '@type': 'CollegeOrUniversity', name: site.name },
+  },
+];
+---
+<Base
+  title="Student life"
+  description={`The Central Student Council, the ${identity.alumni.name} and the partners of ${site.name}.`}
+  schema={schema}
+>
+  <PageHeader
+    title="Student life"
+    lead={`The Central Student Council, the ${identity.alumni.name} and the university's partners.`}
+  />
+
+  <div class="wrap life">
+    <div class="pair">
+      <section id="csc" class="panel" aria-labelledby="csc-title">
+        <h2 id="csc-title" class="h-section">Central Student Council (CSC)</h2>
+        <p class="panel__kind">Student Mandated Organization</p>
+        <a class="btn btn--sign panel__go" href={contact.cscFacebook} target="_blank" rel="noopener">
+          The CSC on Facebook <span class="arrow arrow--out" aria-hidden="true">↗</span>
+          <span class="visually-hidden">(opens Facebook in a new tab)</span>
+        </a>
+      </section>
+
+      <section id="alumni" class="panel" aria-labelledby="alumni-title">
+        <h2 id="alumni-title" class="h-section">Alumni</h2>
+        <p class="panel__name">{identity.alumni.name}</p>
+        <dl class="who">
+          <div class="who__row">
+            <dt>Department Head</dt>
+            <dd>{identity.alumni.head}</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+
+    <section id="partners" class="partners" aria-labelledby="partners-title">
+      <h2 id="partners-title" class="h-section">Partners</h2>
+      <ul class="partners__list">
+        {partners.map((p) => (
+          <li>
+            <figure class="partner">
+              <img src={p.logo} width="80" height="80" alt="" loading="lazy" decoding="async" />
+              <figcaption>{p.name}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .life { margin-top: var(--gap-board); }
+  .life > .partners { margin-top: var(--space-2xl); }
+
+  /* ---------- CSC + alumni ---------- */
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--gap-board);
+    align-items: stretch;
+  }
+  .panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-s);
+    background: var(--white);
+    border: 2px solid var(--green);
+    border-radius: var(--radius-board);
+    padding: clamp(1.25rem, 0.8rem + 2vw, 2rem);
+    min-width: 0;
+  }
+  .panel h2 { overflow-wrap: break-word; max-width: 100%; }
+  .panel__kind { font-size: var(--step-1); }
+  .panel__go { margin-top: auto; font-size: var(--step-1); }
+  .panel__name {
+    font-weight: 700;
+    font-size: var(--step-2);
+    line-height: 1.2;
+    color: var(--green);
+  }
+  .who { align-self: stretch; }
+  .who__row {
+    display: grid;
+    grid-template-columns: minmax(8rem, auto) 1fr;
+    gap: var(--space-s);
+    padding-block: 0.5rem;
+    border-block: 1px solid var(--rule);
+  }
+  .who dt { color: var(--ink-soft); font-size: var(--step--1); padding-top: 0.15em; }
+  .who dd { font-weight: 700; }
+
+  /* ---------- Partners: a static row of logos with their names ---------- */
+  .partners__list {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-m);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+    gap: var(--space-l);
+  }
+  .partner {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2xs);
+    text-align: center;
+  }
+  .partner img { width: 80px; height: 80px; object-fit: contain; }
+  .partner figcaption { font-weight: 700; }
+
+  /* ---------- Density steps ---------- */
+  @media (min-width: 64rem) {
+    .pair { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 47.99rem) {
+    .who__row { grid-template-columns: 1fr; gap: 0; }
+    .panel__go { width: 100%; }
+  }
+</style>

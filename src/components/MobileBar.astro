@@ -1,0 +1,48 @@
+---
+import { contact } from '../data/site';
+// On Admissions the yellow button would point to the page you are on, so it offers OSA instead.
+const path = Astro.url.pathname;
+const onAdmissions = path.startsWith('/admissions');
+const primary = onAdmissions
+  ? { href: `mailto:${contact.emails.osa}`, label: 'Email OSA' }
+  : { href: '/admissions/#admission-test', label: 'Apply' };
+---
+<nav class="mbar" aria-label="Quick actions">
+  <a class="btn btn--sign" href={primary.href}>{primary.label}</a>
+  <a class="btn btn--on-green" href={`tel:${contact.phones[0].tel}`}>Call {contact.phones[0].label}</a>
+</nav>
+
+<script>
+  // The bar steps aside while someone types, so it never covers a form field.
+  const bar = document.querySelector<HTMLElement>('.mbar');
+  if (bar) {
+    const isField = (t: EventTarget | null) => t instanceof HTMLElement && t.matches('input, select, textarea');
+    document.addEventListener('focusin', (e) => {
+      if (isField(e.target)) bar.dataset.hidden = '';
+    });
+    document.addEventListener('focusout', (e) => {
+      if (isField(e.target)) delete bar.dataset.hidden;
+    });
+  }
+</script>
+
+<style>
+  .mbar { display: none; }
+  @media (max-width: 47.99rem) {
+    .mbar {
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: var(--space-2xs);
+      padding: 0.625rem var(--gutter) calc(0.625rem + env(safe-area-inset-bottom));
+      padding-left: max(var(--gutter), env(safe-area-inset-left));
+      padding-right: max(var(--gutter), env(safe-area-inset-right));
+      background: var(--green-deep);
+      border-top: 2px solid var(--sign);
+    }
+    .mbar[data-hidden] { display: none; }
+    .mbar .btn { min-height: var(--tap); padding-block: 0.5em; border-width: 2px; }
+  }
+</style>

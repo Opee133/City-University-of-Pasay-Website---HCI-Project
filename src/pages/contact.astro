@@ -1,0 +1,204 @@
+---
+// Contact: the university's emails, phone lines, address, and the "Message us" form.
+// Facts come from ../data/site only. Fixes FAULTS D3 (map scroll hijack), D4 (embedded Google
+// Form), C7 (vymaps link to Aurora) and A7 (unlabelled contact icons).
+import Base from '../layouts/Base.astro';
+import PageHeader from '../components/PageHeader.astro';
+import AskForm from '../components/contact/AskForm.astro';
+import { site, contact } from '../data/site';
+
+// The current contact page's email list, in source order.
+// source: .bunshin/harvest/text/contact-us.txt
+const routes = [
+  { id: 'route-other', office: `${site.name} (general inquiries)`, email: contact.emails.inquiry },
+  { id: 'route-records', office: "Registrar's Office", email: contact.emails.registrar },
+  { id: 'route-guidance', office: 'Guidance and Counseling Services', email: contact.emails.guidance },
+  { id: 'route-admission', office: 'Office of Student Affairs, Admissions and Scholarships', email: contact.emails.osa },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    name: `Contact ${site.name}`,
+    about: { '@type': 'CollegeOrUniversity', name: site.name },
+  },
+];
+---
+<Base title="Contact" description={`Emails and phone numbers of ${site.name} and its offices.`} schema={schema}>
+  <PageHeader title="Contact" lead="Emails and phone numbers of the university and its offices." />
+
+  <div class="wrap contact">
+    <section class="who" id="who" aria-labelledby="who-title">
+      <h2 id="who-title" class="h-section">Emails</h2>
+      <ul class="routes">
+        {routes.map((r) => (
+          <li class="route-board">
+            <h3 id={r.id} class="route-board__need">{r.office}</h3>
+            <a class="btn btn--on-green route-board__mail" href={`mailto:${r.email}`}>
+              <span class="visually-hidden">Email </span>{r.email}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="visit" id="visit" aria-labelledby="visit-title">
+      <div class="board board--deep">
+        <div class="board__inner visit__inner">
+          <h2 id="visit-title" class="display visit__title">Call or visit</h2>
+
+          <div class="visit__grid">
+            <div class="visit__block">
+              <h3 class="visit__k">Call</h3>
+              <ul class="phones">
+                {contact.phones.map((p) => (
+                  <li>
+                    <a class="btn btn--sign phones__btn num" href={`tel:${p.tel}`}>
+                      <span class="visually-hidden">Call </span>{p.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div class="visit__block">
+              <h3 class="visit__k">Visit</h3>
+              <p class="visit__type">Type: College &amp; University, Community College</p>
+              <address class="visit__addr">
+                {site.name}<br />
+                {contact.address.street}<br />
+                {contact.address.city} <span class="num">{contact.address.postal}</span><br />
+                {contact.address.country}
+              </address>
+              <a class="btn btn--on-green visit__map" href={contact.mapsQuery} target="_blank" rel="noopener">
+                Open in Google Maps <span class="visually-hidden">(opens in a new tab)</span><span class="arrow" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+
+
+          <ul class="visit__fb" aria-label="Facebook pages">
+            <li>
+              <a href={contact.facebook} target="_blank" rel="noopener">{site.name} on Facebook <span class="visually-hidden">(opens in a new tab)</span></a>
+            </li>
+            <li>
+              <a href={contact.cscFacebook} target="_blank" rel="noopener">Central Student Council on Facebook <span class="visually-hidden">(opens in a new tab)</span></a>
+            </li>
+          </ul>        </div>
+      </div>
+    </section>
+
+    <section class="askq" id="ask" aria-labelledby="ask-title">
+      <div class="askq__intro">
+        <h2 id="ask-title" class="h-section">Message us</h2>
+        <p>Send a message to the university.</p>
+      </div>
+      <AskForm />
+    </section>
+  </div>
+</Base>
+
+<style>
+  .contact { padding-top: var(--space-xl); }
+  .contact > * + * { margin-top: var(--space-2xl); }
+
+  /* ---------- Emails: one board per office ---------- */
+  .routes {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-s);
+    display: grid;
+    gap: var(--gap-board);
+  }
+  .route-board {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-s) var(--space-l);
+    padding: var(--space-m) clamp(1.125rem, 0.8rem + 1.5vw, 1.75rem);
+    background: var(--green-deep);
+    border: 2px solid var(--white);
+    outline: 1px solid var(--sign);
+    outline-offset: -6px;
+    border-radius: var(--radius-inner);
+    color: var(--white);
+  }
+  .route-board__need {
+    flex: 1 1 22rem;
+    min-width: 0;
+    font-family: var(--font-display);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    font-size: var(--step-3);
+    line-height: 0.95;
+    color: var(--sign);
+  }
+  .route-board__mail {
+    flex: 0 1 auto;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    border-width: 2px;
+  }
+
+  /* ---------- Call or visit ---------- */
+  .visit__title { color: var(--sign); font-size: var(--step-4); }
+  .visit__grid {
+    margin-top: var(--space-m);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    gap: var(--space-l);
+  }
+  .visit__block { display: grid; gap: var(--space-xs); align-content: start; }
+  .visit__k {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: var(--step-1);
+    letter-spacing: 0.03em;
+    color: var(--mint);
+  }
+  .phones { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2xs); }
+  .phones__btn { font-size: var(--step-2); padding-inline: 1em; }
+  .visit__type { color: var(--mint); }
+  .visit__addr { font-style: normal; font-size: var(--step-1); line-height: 1.4; }
+  .visit__map { justify-self: start; border-width: 2px; }
+  .visit__fb {
+    list-style: none;
+    margin-top: var(--space-m);
+    padding: var(--space-xs) 0 0;
+    border-top: 1px solid rgb(255 255 255 / 0.22);
+    max-width: var(--measure);
+    display: grid;
+  }
+  .visit a:not(.btn) { color: var(--white); overflow-wrap: anywhere; }
+  .visit__fb a { display: inline-flex; align-items: center; min-height: var(--tap); padding-block: 0.5rem; }
+
+  /* ---------- Message us ---------- */
+  .askq {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: var(--space-l) var(--space-xl);
+    align-items: start;
+    background: var(--white);
+    border: 2px solid var(--green);
+    border-radius: var(--radius-board);
+    padding: clamp(1.25rem, 0.8rem + 2vw, 2.5rem);
+  }
+  .askq__intro p { margin-top: var(--space-xs); max-width: 44ch; color: var(--ink-soft); }
+
+  @media (min-width: 64rem) {
+    .routes { grid-template-columns: 1fr 1fr; }
+    .route-board { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; }
+    .route-board__need { flex: 1 1 auto; }
+  }
+  @media (max-width: 63.99rem) {
+    .askq { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 47.99rem) {
+    .route-board__mail { width: 100%; }
+    .visit__map { justify-self: stretch; }
+  }
+</style>

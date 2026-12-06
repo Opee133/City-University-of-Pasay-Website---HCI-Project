@@ -1,0 +1,141 @@
+---
+// One board per office: the short name as the destination word, the full official name,
+// then the head, the staff and the email, exactly as the current site lists them.
+import type { Office } from '../../data/site';
+
+interface Props {
+  office: Office;
+  /** Short name from the current site's navigation, shown as the destination word. */
+  name: string;
+  deep?: boolean;
+}
+
+const { office, name, deep = false } = Astro.props;
+const titleId = `${office.slug}-title`;
+const staffId = `${office.slug}-staff`;
+const staffLabel = office.staffLabel ?? 'Staff';
+---
+<section id={office.slug} class:list={['board', 'office', { 'board--deep': deep }]} aria-labelledby={titleId}>
+  <div class="board__inner office__inner">
+    <div class="office__what">
+      <h2 id={titleId} class="display office__task">{name}</h2>
+      {office.name !== name && <p class="office__name">{office.name}</p>}
+    </div>
+
+    <div class="office__reach">
+      <dl class="office__facts">
+        {office.head && (
+          <div class="office__row">
+            <dt>{office.role ?? 'Head'}</dt>
+            <dd>{office.head}</dd>
+          </div>
+        )}
+        {office.email && (
+          <div class="office__row">
+            <dt>Email</dt>
+            <dd><a class="office__mail" href={`mailto:${office.email}`}>{office.email}</a></dd>
+          </div>
+        )}
+      </dl>
+
+      {office.email && (
+        <a class="btn btn--sign office__go" href={`mailto:${office.email}`}>
+          Email this office <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      )}
+    </div>
+
+    {office.staff.length > 0 && (
+      <div class="office__people">
+        <h3 id={staffId} class="office__k">{staffLabel}</h3>
+        <ul class="office__staff" aria-labelledby={staffId}>
+            {office.staff.map((p) => (
+              <li>
+                <span class="office__person">{p.name}</span>
+                {p.role && <span class="office__role">{p.role}</span>}
+              </li>
+            ))}
+          </ul>
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .office { scroll-margin-top: 5rem; }
+  .office__inner {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    grid-template-areas: "what reach" "people reach";
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-xl);
+    align-items: start;
+  }
+  .office__what { grid-area: what; min-width: 0; }
+  .office__reach { grid-area: reach; min-width: 0; }
+  .office__people { grid-area: people; min-width: 0; }
+
+  .office__task {
+    color: var(--sign);
+    font-size: var(--step-4);
+    overflow-wrap: break-word;
+  }
+  .office__name {
+    margin-top: var(--space-2xs);
+    font-size: var(--step-1);
+    font-weight: 700;
+    color: var(--white);
+    max-width: 40ch;
+  }
+  .office__k {
+    margin-top: var(--space-m);
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: var(--step-0);
+    letter-spacing: 0.03em;
+    color: var(--mint);
+  }
+  .office__staff {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-2xs);
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    column-gap: var(--space-l);
+  }
+  .office__staff li {
+    padding-block: 0.5rem;
+    border-top: 1px solid rgb(255 255 255 / 0.22);
+    color: var(--white);
+  }
+  .office__person { display: block; font-weight: 700; }
+  .office__role { display: block; color: var(--mint); font-size: var(--step--1); }
+
+  .office__facts { margin: 0; }
+  .office__row {
+    display: grid;
+    grid-template-columns: minmax(6.5rem, auto) 1fr;
+    gap: var(--space-s);
+    padding-block: 0.625rem;
+    border-top: 1px solid rgb(255 255 255 / 0.22);
+  }
+  .office__row:last-child { border-bottom: 1px solid rgb(255 255 255 / 0.22); }
+  .office__row dt { color: var(--mint); font-size: var(--step--1); padding-top: 0.15rem; }
+  .office__row dd { color: var(--white); font-weight: 700; overflow-wrap: anywhere; }
+  .office__mail { color: var(--white); }
+  .office__go { margin-top: var(--space-m); width: 100%; }
+
+  @media (max-width: 63.99rem) {
+    .office__inner {
+      grid-template-columns: 1fr;
+      grid-template-areas: "what" "reach" "people";
+      grid-template-rows: auto;
+      row-gap: var(--space-m);
+    }
+    .office__people .office__k { margin-top: 0; }
+  }
+  @media (max-width: 47.99rem) {
+    .office__row { grid-template-columns: 1fr; gap: 0; }
+  }
+</style>
